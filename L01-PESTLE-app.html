@@ -1,0 +1,1158 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>STRATE9Y · L01 · PESTLE Analýza</title>
+<link href="https://fonts.googleapis.com/css2?family=Manrope:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:      #09090b;
+  --bg2:     #0f0f12;
+  --bg3:     #16161a;
+  --bg4:     #1c1c22;
+  --bg5:     #222228;
+  --border:  rgba(255,255,255,0.06);
+  --border2: rgba(255,255,255,0.11);
+  --red:     #E8080F;
+  --red-d:   rgba(232,8,15,0.10);
+  --red-g:   rgba(232,8,15,0.20);
+  --text:    #f1f1f3;
+  --text2:   #9898a6;
+  --text3:   #4a4a56;
+  --green:   #22c55e;
+  --green-d: rgba(34,197,94,0.10);
+  --orange:  #f97316;
+  --orange-d:rgba(249,115,22,0.10);
+  --blue:    #60a5fa;
+  --blue-d:  rgba(96,165,250,0.10);
+  --purple:  #a78bfa;
+  --purple-d:rgba(167,139,250,0.10);
+  --yellow:  #fbbf24;
+  --yellow-d:rgba(251,191,36,0.10);
+  --teal:    #2dd4bf;
+  --teal-d:  rgba(45,212,191,0.10);
+  --font:    'Manrope', sans-serif;
+  --r:       3px;
+}
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:14px;line-height:1.6;min-height:100vh;overflow-x:hidden;}
+
+/* NOISE */
+body::after{content:'';position:fixed;inset:0;pointer-events:none;z-index:9999;opacity:.35;
+background-image:url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.05'/%3E%3C/svg%3E");}
+
+/* ── LAYOUT ─────────────────────────────────── */
+.app{display:flex;flex-direction:column;min-height:100vh;}
+
+/* ── TOPBAR ─────────────────────────────────── */
+.topbar{
+  position:sticky;top:0;z-index:100;
+  background:rgba(9,9,11,0.92);
+  backdrop-filter:blur(20px);
+  border-bottom:1px solid var(--border);
+  padding:0 32px;
+  height:56px;
+  display:flex;align-items:center;justify-content:space-between;
+}
+.topbar-left{display:flex;align-items:center;gap:20px;}
+.logo{font-size:17px;font-weight:900;letter-spacing:-.3px;}
+.logo span{color:var(--red);}
+.sep{width:1px;height:20px;background:var(--border2);}
+.lesson-tag{font-size:11px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--text3);}
+.tool-name{font-size:13px;font-weight:700;color:var(--text2);}
+.topbar-right{display:flex;align-items:center;gap:10px;}
+.step-pills{display:flex;gap:4px;}
+.sp{
+  width:28px;height:5px;border-radius:2px;
+  background:var(--bg5);
+  transition:background .3s;
+}
+.sp.done{background:var(--red);}
+.sp.active{background:var(--red);opacity:.5;}
+
+/* ── SCREENS ─────────────────────────────────── */
+.screen{display:none;flex:1;}
+.screen.active{display:flex;flex-direction:column;}
+
+/* ── INTRO SCREEN ─────────────────────────────── */
+.intro-wrap{
+  flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:60px 32px;text-align:center;
+  background:radial-gradient(ellipse 80% 50% at 50% -10%, rgba(232,8,15,.06) 0%, transparent 60%);
+}
+.intro-badge{
+  display:inline-block;font-size:10px;font-weight:800;letter-spacing:3px;text-transform:uppercase;
+  color:var(--red);border:1px solid rgba(232,8,15,.25);padding:6px 14px;border-radius:2px;
+  margin-bottom:28px;
+}
+.intro-h1{font-size:clamp(32px,5vw,54px);font-weight:800;letter-spacing:-1.5px;line-height:1.05;margin-bottom:16px;}
+.intro-h1 em{font-style:normal;color:var(--red);}
+.intro-sub{font-size:16px;color:var(--text2);max-width:500px;line-height:1.75;margin-bottom:40px;}
+.intro-steps{
+  display:flex;gap:0;border:1px solid var(--border);
+  margin-bottom:40px;max-width:600px;width:100%;
+}
+.is{flex:1;padding:16px 14px;text-align:left;border-right:1px solid var(--border);}
+.is:last-child{border-right:none;}
+.is-num{font-size:10px;font-weight:800;color:var(--red);letter-spacing:1.5px;margin-bottom:5px;}
+.is-label{font-size:12px;font-weight:700;color:var(--text);}
+.is-desc{font-size:11px;color:var(--text3);margin-top:3px;}
+.btn-primary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--red);color:#fff;
+  font-family:var(--font);font-size:13px;font-weight:800;letter-spacing:.5px;
+  padding:14px 32px;border:none;cursor:pointer;border-radius:2px;
+  transition:opacity .15s,transform .1s;
+}
+.btn-primary:hover{opacity:.88;transform:translateY(-1px);}
+.btn-primary:active{transform:translateY(0);}
+.btn-secondary{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--bg4);color:var(--text2);
+  font-family:var(--font);font-size:13px;font-weight:700;letter-spacing:.3px;
+  padding:12px 24px;border:1px solid var(--border2);cursor:pointer;border-radius:2px;
+  transition:all .15s;
+}
+.btn-secondary:hover{background:var(--bg5);color:var(--text);}
+
+/* ── SETUP SCREEN ─────────────────────────────── */
+.setup-wrap{max-width:680px;margin:0 auto;padding:48px 32px;width:100%;}
+.screen-title{font-size:11px;font-weight:800;letter-spacing:2.5px;text-transform:uppercase;color:var(--red);margin-bottom:8px;}
+.screen-h2{font-size:26px;font-weight:800;letter-spacing:-.5px;margin-bottom:6px;}
+.screen-sub{font-size:14px;color:var(--text2);margin-bottom:36px;line-height:1.7;}
+.form-group{margin-bottom:24px;}
+.form-label{font-size:11px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;display:block;}
+.form-input{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);font-family:var(--font);font-size:14px;font-weight:500;
+  padding:12px 16px;border-radius:2px;outline:none;
+  transition:border-color .15s;
+}
+.form-input:focus{border-color:var(--red);}
+.form-input::placeholder{color:var(--text3);}
+.form-select{
+  width:100%;background:var(--bg3);border:1px solid var(--border2);
+  color:var(--text);font-family:var(--font);font-size:14px;font-weight:500;
+  padding:12px 16px;border-radius:2px;outline:none;cursor:pointer;
+  appearance:none;
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%236b6b78' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+  background-repeat:no-repeat;background-position:right 16px center;
+  padding-right:40px;
+}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.btn-row{display:flex;gap:10px;margin-top:8px;}
+
+/* ── ANALYSIS SCREEN ─────────────────────────────── */
+.analysis-layout{display:flex;flex:1;overflow:hidden;height:calc(100vh - 56px);}
+
+.sidebar{
+  width:240px;flex-shrink:0;
+  background:var(--bg2);border-right:1px solid var(--border);
+  display:flex;flex-direction:column;overflow-y:auto;
+}
+.sidebar-header{padding:20px 16px 14px;border-bottom:1px solid var(--border);}
+.sidebar-firm{font-size:13px;font-weight:800;color:var(--text);margin-bottom:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.sidebar-meta{font-size:11px;color:var(--text3);}
+.sidebar-nav{padding:10px 8px;flex:1;}
+.nav-item{
+  display:flex;align-items:center;gap:10px;
+  padding:10px 10px;border-radius:2px;cursor:pointer;
+  transition:background .12s;margin-bottom:2px;
+}
+.nav-item:hover{background:var(--bg4);}
+.nav-item.active{background:var(--red-d);border:1px solid rgba(232,8,15,.2);}
+.nav-dot{
+  width:8px;height:8px;border-radius:50%;flex-shrink:0;
+  background:var(--bg5);border:1px solid var(--border2);
+  transition:all .2s;
+}
+.nav-item.active .nav-dot{background:var(--red);border-color:var(--red);box-shadow:0 0 8px var(--red-g);}
+.nav-item.done .nav-dot{background:var(--text3);}
+.nav-letter{font-size:11px;font-weight:800;letter-spacing:1px;width:14px;flex-shrink:0;}
+.nav-name{font-size:12px;font-weight:600;color:var(--text2);flex:1;}
+.nav-item.active .nav-name{color:var(--text);}
+.nav-count{font-size:10px;font-weight:700;color:var(--text3);}
+.nav-item.active .nav-count,.nav-item.done .nav-count{color:var(--red);}
+
+.sidebar-progress{padding:16px;border-top:1px solid var(--border);}
+.prog-label{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-bottom:8px;}
+.prog-bar{height:3px;background:var(--bg5);border-radius:2px;overflow:hidden;}
+.prog-fill{height:100%;background:var(--red);border-radius:2px;transition:width .4s ease;}
+.prog-text{font-size:11px;color:var(--text3);margin-top:6px;}
+
+/* ── FACTOR PANEL ─────────────────────────────── */
+.factor-panel{flex:1;overflow-y:auto;display:flex;flex-direction:column;}
+.fp-header{
+  padding:24px 28px 20px;
+  border-bottom:1px solid var(--border);
+  background:var(--bg);
+  position:sticky;top:0;z-index:10;
+  backdrop-filter:blur(10px);
+}
+.fp-category-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  padding:5px 12px;border-radius:2px;margin-bottom:12px;
+}
+.fp-h3{font-size:20px;font-weight:800;letter-spacing:-.3px;margin-bottom:4px;}
+.fp-desc{font-size:13px;color:var(--text2);max-width:600px;line-height:1.6;}
+.fp-tip{
+  display:inline-flex;align-items:center;gap:6px;
+  font-size:11px;color:var(--text3);margin-top:10px;
+}
+
+.fp-body{padding:20px 28px;flex:1;}
+.fp-section-label{
+  font-size:10px;font-weight:800;letter-spacing:2px;text-transform:uppercase;
+  color:var(--text3);margin-bottom:14px;
+  padding-bottom:8px;border-bottom:1px solid var(--border);
+}
+
+/* FACTOR CARDS */
+.factors-grid{display:flex;flex-direction:column;gap:6px;margin-bottom:28px;}
+.factor-card{
+  display:grid;
+  grid-template-columns:28px 1fr 160px 130px 80px;
+  gap:0;
+  background:var(--bg3);border:1px solid var(--border);
+  border-radius:2px;
+  transition:all .15s;
+  overflow:hidden;
+}
+.factor-card:hover{border-color:var(--border2);background:var(--bg4);}
+.factor-card.selected{
+  background:var(--bg4);
+  border-left:2px solid;
+}
+
+.fc-check{
+  display:flex;align-items:center;justify-content:center;
+  cursor:pointer;flex-shrink:0;
+  border-right:1px solid var(--border);
+}
+.fc-check input{display:none;}
+.fc-check-box{
+  width:14px;height:14px;border-radius:2px;
+  border:1.5px solid var(--border2);
+  display:flex;align-items:center;justify-content:center;
+  transition:all .15s;
+  cursor:pointer;
+}
+.factor-card.selected .fc-check-box{
+  background:var(--red);border-color:var(--red);
+}
+.fc-check-box svg{display:none;}
+.factor-card.selected .fc-check-box svg{display:block;}
+
+.fc-name{
+  padding:11px 14px;font-size:12px;font-weight:600;color:var(--text2);
+  border-right:1px solid var(--border);
+  cursor:pointer;display:flex;align-items:center;
+  transition:color .15s;
+}
+.factor-card.selected .fc-name{color:var(--text);}
+
+.fc-type{
+  padding:6px 12px;border-right:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;
+}
+.type-btn{
+  flex:1;padding:5px 4px;
+  font-family:var(--font);font-size:10px;font-weight:700;letter-spacing:.5px;text-transform:uppercase;
+  border:1px solid var(--border);background:transparent;color:var(--text3);
+  cursor:pointer;border-radius:1px;transition:all .12s;
+  opacity:.5;
+}
+.type-btn:hover{opacity:.8;}
+.type-btn.active-o{background:var(--green-d);border-color:rgba(34,197,94,.3);color:var(--green);opacity:1;}
+.type-btn.active-t{background:rgba(232,8,15,.12);border-color:rgba(232,8,15,.3);color:#ff5055;opacity:1;}
+
+.fc-scores{
+  padding:6px 10px;border-right:1px solid var(--border);
+  display:flex;align-items:center;gap:6px;
+}
+.score-group{display:flex;flex-direction:column;gap:2px;flex:1;}
+.score-label{font-size:9px;font-weight:700;letter-spacing:1px;text-transform:uppercase;color:var(--text3);}
+.score-stars{display:flex;gap:2px;}
+.star{
+  width:14px;height:14px;cursor:pointer;
+  color:var(--bg5);font-size:12px;line-height:1;
+  transition:color .1s;
+  user-select:none;
+}
+.star.lit{color:var(--yellow);}
+
+.fc-priority{
+  display:flex;align-items:center;justify-content:center;
+  padding:8px;
+}
+.priority-score{
+  width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  font-size:13px;font-weight:900;
+  background:var(--bg5);color:var(--text3);
+  border:1.5px solid var(--border);
+  transition:all .2s;
+}
+.ps-low{background:var(--bg5);color:var(--text3);}
+.ps-med{background:rgba(251,191,36,.12);color:var(--yellow);border-color:rgba(251,191,36,.3);}
+.ps-high{background:rgba(249,115,22,.12);color:var(--orange);border-color:rgba(249,115,22,.3);}
+.ps-critical{background:rgba(232,8,15,.12);color:#ff5055;border-color:rgba(232,8,15,.3);}
+
+/* CUSTOM FACTOR */
+.custom-add{
+  display:flex;gap:8px;margin-top:8px;
+}
+.custom-input{
+  flex:1;background:var(--bg3);border:1px dashed var(--border2);
+  color:var(--text);font-family:var(--font);font-size:13px;font-weight:500;
+  padding:10px 14px;border-radius:2px;outline:none;
+  transition:border-color .15s;
+}
+.custom-input:focus{border-color:var(--red);border-style:solid;}
+.custom-input::placeholder{color:var(--text3);}
+.btn-add{
+  background:var(--bg4);border:1px solid var(--border2);
+  color:var(--text2);font-family:var(--font);font-size:12px;font-weight:700;
+  padding:10px 16px;cursor:pointer;border-radius:2px;
+  transition:all .12s;white-space:nowrap;
+}
+.btn-add:hover{background:var(--bg5);color:var(--text);}
+
+.fp-footer{
+  padding:16px 28px;border-top:1px solid var(--border);
+  display:flex;align-items:center;justify-content:space-between;
+  background:var(--bg2);position:sticky;bottom:0;
+}
+.fp-footer-info{font-size:12px;color:var(--text3);}
+.fp-footer-info strong{color:var(--text2);}
+
+/* ── SUMMARY SCREEN ─────────────────────────────── */
+.summary-wrap{max-width:1000px;margin:0 auto;padding:40px 32px;width:100%;}
+.summary-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:36px;}
+.summary-title-group{}
+.summary-kpis{display:flex;gap:12px;}
+.kpi{background:var(--bg3);border:1px solid var(--border);padding:14px 18px;text-align:center;min-width:80px;}
+.kpi-n{font-size:24px;font-weight:900;color:var(--red);letter-spacing:-1px;}
+.kpi-l{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--text3);margin-top:2px;}
+
+.pestle-grid{
+  display:grid;grid-template-columns:repeat(3,1fr);
+  gap:2px;background:var(--border);border:1px solid var(--border);
+  margin-bottom:24px;
+}
+.pestle-cell{background:var(--bg);padding:20px;}
+.pc-header{
+  display:flex;align-items:center;gap:8px;margin-bottom:14px;
+  padding-bottom:10px;border-bottom:1px solid var(--border);
+}
+.pc-letter{
+  width:28px;height:28px;border-radius:2px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:900;letter-spacing:.5px;flex-shrink:0;
+}
+.pc-name{font-size:12px;font-weight:800;}
+.pc-count{font-size:10px;color:var(--text3);margin-left:auto;}
+
+.pc-items{display:flex;flex-direction:column;gap:5px;}
+.pc-item{
+  display:flex;align-items:flex-start;gap:8px;
+  padding:7px 10px;border-radius:2px;
+  background:var(--bg3);
+}
+.pc-item-type{
+  font-size:9px;font-weight:800;letter-spacing:.8px;
+  padding:2px 6px;border-radius:1px;flex-shrink:0;margin-top:1px;
+}
+.pit-o{background:var(--green-d);color:var(--green);}
+.pit-t{background:rgba(232,8,15,.1);color:#ff5055;}
+.pit-n{background:var(--bg5);color:var(--text3);}
+.pc-item-name{font-size:11px;color:var(--text2);line-height:1.4;flex:1;}
+.pc-item-score{
+  font-size:11px;font-weight:800;
+  width:22px;height:22px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;
+  flex-shrink:0;margin-top:0;
+}
+
+/* PRIORITY LIST */
+.priority-section{margin-bottom:24px;}
+.prio-list{display:flex;flex-direction:column;gap:4px;}
+.prio-row{
+  display:grid;grid-template-columns:28px 1fr 80px 120px 80px;
+  gap:0;background:var(--bg3);border:1px solid var(--border);
+  align-items:center;overflow:hidden;border-radius:1px;
+}
+.prio-rank{
+  padding:12px 0;text-align:center;
+  font-size:11px;font-weight:800;color:var(--text3);
+  border-right:1px solid var(--border);
+}
+.prio-rank.top3{color:var(--red);}
+.prio-name{padding:12px 14px;font-size:12px;font-weight:600;color:var(--text);border-right:1px solid var(--border);}
+.prio-category{padding:12px 12px;border-right:1px solid var(--border);}
+.prio-type{padding:12px 12px;border-right:1px solid var(--border);}
+.prio-score-cell{padding:12px 0;text-align:center;}
+.prio-bar-wrap{position:relative;height:4px;background:var(--bg5);border-radius:2px;margin:2px 14px 0;}
+.prio-bar{height:100%;border-radius:2px;background:var(--red);}
+.prio-score-num{font-size:12px;font-weight:800;color:var(--red);}
+
+/* DATA BRIDGE */
+.bridge-section{background:var(--bg3);border:1px solid var(--border);border-top:2px solid var(--red);padding:24px;margin-bottom:24px;}
+.bridge-title{font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--red);margin-bottom:16px;}
+.bridge-grid{display:grid;grid-template-columns:1fr 1fr;gap:2px;background:var(--border);}
+.bridge-col{background:var(--bg);padding:16px;}
+.bc-label{font-size:10px;font-weight:800;letter-spacing:1.5px;text-transform:uppercase;margin-bottom:10px;}
+.bc-label.opp{color:var(--green);}
+.bc-label.thr{color:#ff5055;}
+.bc-item{font-size:12px;color:var(--text2);padding:5px 0;border-bottom:1px solid var(--border);display:flex;align-items:center;gap:6px;}
+.bc-item:last-child{border-bottom:none;}
+.bc-item::before{content:'';width:4px;height:4px;border-radius:50%;flex-shrink:0;}
+.bc-item.opp::before{background:var(--green);}
+.bc-item.thr::before{background:#ff5055;}
+
+/* EMPTY STATE */
+.empty-state{
+  padding:40px;text-align:center;color:var(--text3);
+  font-size:13px;font-style:italic;
+}
+
+/* SWOT HINT */
+.swot-hint{
+  background:var(--bg3);border:1px solid var(--border);border-left:2px solid var(--red);
+  padding:16px 20px;margin-bottom:20px;
+  display:flex;align-items:flex-start;gap:12px;
+}
+.swot-hint-icon{font-size:16px;flex-shrink:0;margin-top:2px;}
+.swot-hint-text{font-size:12px;color:var(--text2);line-height:1.65;}
+.swot-hint-text strong{color:var(--text);font-weight:700;}
+
+/* TOAST */
+.toast{
+  position:fixed;bottom:24px;right:24px;z-index:9998;
+  background:var(--bg4);border:1px solid var(--border2);
+  padding:12px 18px;border-radius:2px;
+  font-size:13px;font-weight:600;color:var(--text);
+  transform:translateY(20px);opacity:0;
+  transition:all .25s;pointer-events:none;
+  max-width:280px;
+}
+.toast.show{transform:translateY(0);opacity:1;}
+
+/* ── COLORS ─────────────────────────────────── */
+.cat-P{--cc:var(--red);--cd:var(--red-d);}
+.cat-E{--cc:var(--green);--cd:var(--green-d);}
+.cat-S{--cc:var(--blue);--cd:var(--blue-d);}
+.cat-T{--cc:var(--purple);--cd:var(--purple-d);}
+.cat-L{--cc:var(--orange);--cd:var(--orange-d);}
+.cat-EN{--cc:var(--teal);--cd:var(--teal-d);}
+
+.factor-card.selected.cat-P{border-left-color:var(--red);}
+.factor-card.selected.cat-E{border-left-color:var(--green);}
+.factor-card.selected.cat-S{border-left-color:var(--blue);}
+.factor-card.selected.cat-T{border-left-color:var(--purple);}
+.factor-card.selected.cat-L{border-left-color:var(--orange);}
+.factor-card.selected.cat-EN{border-left-color:var(--teal);}
+
+.fp-category-badge.cat-P{background:var(--red-d);color:var(--red);border:1px solid rgba(232,8,15,.2);}
+.fp-category-badge.cat-E{background:var(--green-d);color:var(--green);border:1px solid rgba(34,197,94,.2);}
+.fp-category-badge.cat-S{background:var(--blue-d);color:var(--blue);border:1px solid rgba(96,165,250,.2);}
+.fp-category-badge.cat-T{background:var(--purple-d);color:var(--purple);border:1px solid rgba(167,139,250,.2);}
+.fp-category-badge.cat-L{background:var(--orange-d);color:var(--orange);border:1px solid rgba(249,115,22,.2);}
+.fp-category-badge.cat-EN{background:var(--teal-d);color:var(--teal);border:1px solid rgba(45,212,191,.2);}
+
+.nav-letter.cat-P{color:var(--red);}
+.nav-letter.cat-E{color:var(--green);}
+.nav-letter.cat-S{color:var(--blue);}
+.nav-letter.cat-T{color:var(--purple);}
+.nav-letter.cat-L{color:var(--orange);}
+.nav-letter.cat-EN{color:var(--teal);}
+
+.pc-letter.cat-P{background:var(--red-d);color:var(--red);}
+.pc-letter.cat-E{background:var(--green-d);color:var(--green);}
+.pc-letter.cat-S{background:var(--blue-d);color:var(--blue);}
+.pc-letter.cat-T{background:var(--purple-d);color:var(--purple);}
+.pc-letter.cat-L{background:var(--orange-d);color:var(--orange);}
+.pc-letter.cat-EN{background:var(--teal-d);color:var(--teal);}
+
+.pc-name.cat-P{color:var(--red);}
+.pc-name.cat-E{color:var(--green);}
+.pc-name.cat-S{color:var(--blue);}
+.pc-name.cat-T{color:var(--purple);}
+.pc-name.cat-L{color:var(--orange);}
+.pc-name.cat-EN{color:var(--teal);}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:4px;height:4px;}
+::-webkit-scrollbar-track{background:transparent;}
+::-webkit-scrollbar-thumb{background:var(--bg5);border-radius:2px;}
+::-webkit-scrollbar-thumb:hover{background:var(--border2);}
+
+@media(max-width:768px){
+  .analysis-layout{flex-direction:column;height:auto;}
+  .sidebar{width:100%;height:auto;flex-direction:row;overflow-x:auto;}
+  .sidebar-nav{display:flex;flex-direction:row;padding:8px;}
+  .nav-item{flex-direction:column;align-items:center;gap:4px;min-width:60px;padding:8px 6px;}
+  .nav-name{font-size:10px;text-align:center;}
+  .nav-count{display:none;}
+  .factor-card{grid-template-columns:28px 1fr;grid-template-rows:auto auto auto;}
+  .fc-type,.fc-scores,.fc-priority{grid-column:1/-1;}
+  .pestle-grid{grid-template-columns:1fr;}
+  .prio-row{grid-template-columns:28px 1fr 80px;}
+  .form-row{grid-template-columns:1fr;}
+  .summary-header{flex-direction:column;gap:16px;}
+}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+<!-- TOPBAR -->
+<div class="topbar">
+  <div class="topbar-left">
+    <div class="logo">STRATE<span>9</span>Y</div>
+    <div class="sep"></div>
+    <div class="lesson-tag">L01</div>
+    <div class="sep"></div>
+    <div class="tool-name" id="topbar-tool">PESTLE Analýza</div>
+  </div>
+  <div class="topbar-right">
+    <div class="step-pills" id="step-pills">
+      <div class="sp" id="pill-0"></div>
+      <div class="sp" id="pill-1"></div>
+      <div class="sp" id="pill-2"></div>
+      <div class="sp" id="pill-3"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCREEN 0: INTRO ── -->
+<div class="screen active" id="screen-intro">
+  <div class="intro-wrap">
+    <div class="intro-badge">Lekce 01 · Vnější prostředí</div>
+    <h1 class="intro-h1">PESTLE<br><em>Analýza</em></h1>
+    <p class="intro-sub">Systematicky zmapuj makroprostředí své firmy. Identifikuj klíčové příležitosti a hrozby, které ovlivní tvou strategii.</p>
+    <div class="intro-steps">
+      <div class="is"><div class="is-num">01</div><div class="is-label">Nastavení</div><div class="is-desc">Firma & kontext</div></div>
+      <div class="is"><div class="is-num">02</div><div class="is-label">Faktory</div><div class="is-desc">Výběr & hodnocení</div></div>
+      <div class="is"><div class="is-num">03</div><div class="is-label">Výstup</div><div class="is-desc">Přehled & export</div></div>
+    </div>
+    <button class="btn-primary" onclick="goScreen('setup')">Začít analýzu →</button>
+  </div>
+</div>
+
+<!-- ── SCREEN 1: SETUP ── -->
+<div class="screen" id="screen-setup">
+  <div class="setup-wrap">
+    <div class="screen-title">Krok 1 / 3</div>
+    <h2 class="screen-h2">Nastavení analýzy</h2>
+    <p class="screen-sub">Zadej základní informace o firmě. Pomůže ti to zaměřit se na správné faktory.</p>
+
+    <div class="form-group">
+      <label class="form-label">Název firmy / projektu *</label>
+      <input class="form-input" id="firm-name" type="text" placeholder="např. Firma XY s.r.o." />
+    </div>
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Odvětví</label>
+        <select class="form-select" id="firm-sector">
+          <option value="">Vyber odvětví…</option>
+          <option>Technologie & software</option>
+          <option>Výroba & průmysl</option>
+          <option>Maloobchod & e-commerce</option>
+          <option>Finanční služby</option>
+          <option>Zdravotnictví & farmacie</option>
+          <option>Vzdělávání</option>
+          <option>Gastronomie & hospitality</option>
+          <option>Média & marketing</option>
+          <option>Stavebnictví & reality</option>
+          <option>Logistika & doprava</option>
+          <option>Energie & ekologie</option>
+          <option>Jiné</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Geografický fokus</label>
+        <select class="form-select" id="firm-geo">
+          <option value="">Vyber trh…</option>
+          <option>Česká republika</option>
+          <option>Slovensko</option>
+          <option>ČR + SR</option>
+          <option>Střední Evropa (CEE)</option>
+          <option>Evropa</option>
+          <option>Globálně</option>
+        </select>
+      </div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Hlavní strategická otázka (volitelné)</label>
+      <input class="form-input" id="firm-question" type="text" placeholder="např. Zvažujeme expanzi na nový trh nebo Hledáme příležitosti k růstu" />
+    </div>
+    <div class="btn-row">
+      <button class="btn-secondary" onclick="goScreen('intro')">← Zpět</button>
+      <button class="btn-primary" onclick="startAnalysis()">Přejít k analýze →</button>
+    </div>
+  </div>
+</div>
+
+<!-- ── SCREEN 2: ANALYSIS ── -->
+<div class="screen" id="screen-analysis">
+  <div class="analysis-layout">
+
+    <!-- SIDEBAR -->
+    <div class="sidebar">
+      <div class="sidebar-header">
+        <div class="sidebar-firm" id="sb-firm">Firma</div>
+        <div class="sidebar-meta" id="sb-meta">PESTLE · 2025</div>
+      </div>
+      <div class="sidebar-nav" id="sidebar-nav"></div>
+      <div class="sidebar-progress">
+        <div class="prog-label">Celkový postup</div>
+        <div class="prog-bar"><div class="prog-fill" id="prog-fill" style="width:0%"></div></div>
+        <div class="prog-text" id="prog-text">0 faktorů vybráno</div>
+        <button class="btn-primary" style="width:100%;margin-top:14px;justify-content:center;" onclick="goScreen('summary')">Zobrazit výstup →</button>
+      </div>
+    </div>
+
+    <!-- FACTOR PANEL -->
+    <div class="factor-panel" id="factor-panel">
+      <!-- dynamicky -->
+    </div>
+
+  </div>
+</div>
+
+<!-- ── SCREEN 3: SUMMARY ── -->
+<div class="screen" id="screen-summary">
+  <div class="summary-wrap">
+
+    <div class="summary-header">
+      <div class="summary-title-group">
+        <div class="screen-title">Výstup analýzy</div>
+        <h2 class="screen-h2" id="sum-title">PESTLE Analýza</h2>
+        <p style="font-size:13px;color:var(--text3);" id="sum-meta"></p>
+      </div>
+      <div class="summary-kpis" id="sum-kpis"></div>
+    </div>
+
+    <!-- SWOT HINT -->
+    <div class="swot-hint">
+      <div class="swot-hint-icon">→</div>
+      <div class="swot-hint-text">
+        <strong>Propojení s L09 SWOT:</strong> Faktory označené jako <strong style="color:var(--green)">Příležitost</strong> přejdou do kvadrantu O a faktory označené jako <strong style="color:#ff5055">Hrozba</strong> do kvadrantu T ve finální SWOT analýze. Viz Data Bridge níže.
+      </div>
+    </div>
+
+    <!-- PESTLE GRID -->
+    <div class="pestle-grid" id="pestle-grid"></div>
+
+    <!-- PRIORITY LIST -->
+    <div class="priority-section">
+      <div class="sh" style="display:flex;align-items:center;gap:12px;margin-bottom:16px;">
+        <span style="font-size:11px;font-weight:800;letter-spacing:2px;text-transform:uppercase;color:var(--text3);">TOP PRIORITY FAKTORY</span>
+        <div style="flex:1;height:1px;background:var(--border);"></div>
+        <span style="font-size:11px;color:var(--text3);">seřazeno podle Priority Score (Dopad × Pravděpodobnost)</span>
+      </div>
+      <div class="prio-list" id="prio-list"></div>
+    </div>
+
+    <!-- DATA BRIDGE -->
+    <div class="bridge-section">
+      <div class="bridge-title">⬡ Data Bridge → L09 SWOT</div>
+      <p style="font-size:12px;color:var(--text2);margin-bottom:16px;">Tyto výstupy jsou připraveny k přenosu do SWOT analýzy (Lekce 9).</p>
+      <div class="bridge-grid" id="bridge-grid"></div>
+    </div>
+
+    <div style="display:flex;gap:10px;">
+      <button class="btn-secondary" onclick="goScreen('analysis')">← Upravit analýzu</button>
+      <button class="btn-primary" onclick="exportSummary()">Kopírovat výstup</button>
+    </div>
+
+  </div>
+</div>
+
+</div><!-- /app -->
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ══════════════════════════════════════════════
+// DATA — PESTLE FACTORS
+// ══════════════════════════════════════════════
+const CATEGORIES = [
+  {
+    id:'P', letter:'P', name:'Politické', color:'red',
+    desc:'Vládní politika, regulace, politická stabilita, mezinárodní vztahy, obchodní omezení a daňová politika.',
+    factors:[
+      'Nestabilní politická situace','Stabilní vládní prostředí','Blížící se volby / změna vlády',
+      'Korupce a netransparentnost','Zvýšení vládního zdanění','Snížení vládního zdanění',
+      'Zvýšená obchodní omezení','Snížení obchodních bariér','Vyšší celní tarify',
+      'Vládní podpora podnikání','Investice do infrastruktury','Změny v sociálním systému',
+      'Geopolitická nestabilita','Vstup / výstup z mezinárodních organizací',
+      'Regulace zahraničních investic','Politický tlak na ESG reporting',
+    ]
+  },
+  {
+    id:'E', letter:'E', name:'Ekonomické', color:'green',
+    desc:'Makroekonomické podmínky, růst HDP, inflace, úrokové sazby, disponibilní příjem a ekonomické cykly.',
+    factors:[
+      'Silný ekonomický růst','Slabý ekonomický růst / recese','Vysoká míra inflace',
+      'Nízká míra inflace','Vysoké úrokové sazby','Nízké úrokové sazby',
+      'Výhodné směnné kurzy','Nevýhodné směnné kurzy','Vysoká míra nezaměstnanosti',
+      'Nízká míra nezaměstnanosti','Snadný přístup k úvěrům','Zpřísnění podmínek půjčování',
+      'Vysoký disponibilní příjem','Nízký disponibilní příjem','Nestabilní akciové trhy',
+      'Rostoucí náklady na energie','Globální dodavatelské krize','Zdražování surovin',
+    ]
+  },
+  {
+    id:'S', letter:'S', name:'Sociální', color:'blue',
+    desc:'Demografické trendy, kulturní hodnoty, životní styl, vzdělání, zdraví a sociální struktura společnosti.',
+    factors:[
+      'Rychle rostoucí populace','Stárnutí populace','Klesající porodnost',
+      'Vysoká míra imigrace','Změny ve struktuře rodiny','Rostoucí střední třída',
+      'Vyšší průměrný věk spotřebitelů','Rostoucí zájem o zdravý životní styl',
+      'Digitalizace chování spotřebitelů','Rostoucí zájem o udržitelnost',
+      'Zvyšování úrovně vzdělání','Změna pracovních hodnot (remote, flexibilita)',
+      'Nárůst single-person domácností','Rostoucí etnická diverzita',
+      'Vliv sociálních médií na nákupní chování','Zvyšující se sociální nerovnost',
+    ]
+  },
+  {
+    id:'T', letter:'T', name:'Technologické', color:'purple',
+    desc:'Technologické inovace, digitalizace, automatizace, AI, kybernetická bezpečnost a výzkum & vývoj.',
+    factors:[
+      'Rychlé tempo technologických změn','Nástup umělé inteligence (AI)',
+      'Automatizace a robotizace procesů','Průlomové nové technologie v odvětví',
+      'Zkracování životního cyklu technologií','Obavy o kybernetickou bezpečnost',
+      'Přístup k big data a analytice','Rozvoj platformy sociálních médií',
+      'Rozšíření e-commerce a online kanálů','Pokročilé nástroje strojového učení',
+      'Digitalizace dodavatelského řetězce','Nové výrobní technologie (3D tisk, IoT)',
+      'Rostoucí náklady na tech infrastrukturu','Cloud computing a SaaS modely',
+      'Blockchain a decentralizované technologie','Zelené technologie a energetika',
+    ]
+  },
+  {
+    id:'L', letter:'L', name:'Legislativní', color:'orange',
+    desc:'Zákony a předpisy, pracovní právo, ochrana spotřebitele, autorská práva, GDPR a antimonopolní regulace.',
+    factors:[
+      'Složité a nákladné regulatorní požadavky','Přísná přímá vládní regulace',
+      'Přísné antimonopolní zákony','Slabé antimonopolní zákony',
+      'Přísné autorské a patentové zákony','Slabé vymáhání duševního vlastnictví',
+      'Přísné pracovní zákoníky','Zpřísnění ochrany spotřebitele',
+      'Přísná legislativa ochrany dat (GDPR)','Zvyšující se compliance náklady',
+      'Regulace finančního sektoru','Zpřísnění standardů bezpečnosti výrobků',
+      'Změny v daňové legislativě','Nová regulace v oblasti AI a dat',
+      'Zpřísnění pracovních podmínek','Deregulace odvětví',
+    ]
+  },
+  {
+    id:'EN', letter:'E', name:'Environmentální', color:'teal',
+    desc:'Klimatické změny, ekologické požadavky, udržitelnost, přírodní zdroje a environmentální regulace.',
+    factors:[
+      'Negativní dopady klimatické změny','Rostoucí tempo klimatické změny',
+      'Tlak na přechod k nulové uhlíkové stopě','Proměnlivé povětrnostní podmínky',
+      'Tlak na udržitelné obaly a recyklaci','Spotřebitelská preference pro zelené produkty',
+      'ESG regulatorní požadavky','Zákaz materiálů škodlivých pro prostředí',
+      'Zvyšující se znečištění ovzduší a vody','Nedostatek čisté vody a přírodních zdrojů',
+      'Zvyšující se náklady na energie','Nestabilní dodávky energie',
+      'Lobbying ekologických organizací','Přírodní katastrofy a extrémní výkyvy počasí',
+      'Odpovědnost za škody na životním prostředí','Možnosti obnovitelných zdrojů energie',
+    ]
+  }
+];
+
+// ══════════════════════════════════════════════
+// STATE
+// ══════════════════════════════════════════════
+let state = {
+  firm:'', sector:'', geo:'', question:'',
+  currentCat:'P',
+  factors:{} // factorId -> {selected, impact, probability, type}
+};
+
+function factorKey(catId, idx){ return `${catId}_${idx}`; }
+function getF(catId, idx){ return state.factors[factorKey(catId,idx)] || {selected:false,impact:0,probability:0,type:''}; }
+function setF(catId, idx, data){ state.factors[factorKey(catId,idx)] = {...getF(catId,idx), ...data}; }
+
+// ══════════════════════════════════════════════
+// NAVIGATION
+// ══════════════════════════════════════════════
+function goScreen(id){
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+  document.getElementById('screen-'+id).classList.add('active');
+  updatePills(id);
+  if(id==='analysis') renderAnalysis();
+  if(id==='summary') renderSummary();
+  window.scrollTo(0,0);
+}
+
+function updatePills(id){
+  const map={intro:0,setup:1,analysis:2,summary:3};
+  const cur=map[id]||0;
+  for(let i=0;i<4;i++){
+    const p=document.getElementById('pill-'+i);
+    p.className='sp';
+    if(i<cur) p.classList.add('done');
+    if(i===cur) p.classList.add('active');
+  }
+}
+
+function startAnalysis(){
+  const name=document.getElementById('firm-name').value.trim();
+  if(!name){showToast('Zadej prosím název firmy.');return;}
+  state.firm=name;
+  state.sector=document.getElementById('firm-sector').value;
+  state.geo=document.getElementById('firm-geo').value;
+  state.question=document.getElementById('firm-question').value;
+  goScreen('analysis');
+}
+
+// ══════════════════════════════════════════════
+// ANALYSIS RENDER
+// ══════════════════════════════════════════════
+function renderAnalysis(){
+  renderSidebar();
+  renderFactorPanel(state.currentCat);
+}
+
+function renderSidebar(){
+  document.getElementById('sb-firm').textContent=state.firm;
+  document.getElementById('sb-meta').textContent=
+    [state.sector,state.geo].filter(Boolean).join(' · ')||'PESTLE Analýza';
+
+  const nav=document.getElementById('sidebar-nav');
+  nav.innerHTML='';
+  CATEGORIES.forEach(cat=>{
+    const count=selectedCount(cat.id);
+    const div=document.createElement('div');
+    div.className=`nav-item ${state.currentCat===cat.id?'active':''} ${count>0?'done':''}`;
+    div.innerHTML=`
+      <div class="nav-dot"></div>
+      <div class="nav-letter cat-${cat.id}">${cat.letter}</div>
+      <div class="nav-name">${cat.name}</div>
+      <div class="nav-count">${count>0?count:''}</div>
+    `;
+    div.onclick=()=>{state.currentCat=cat.id;renderAnalysis();};
+    nav.appendChild(div);
+  });
+
+  const total=Object.values(state.factors).filter(f=>f.selected).length;
+  const pct=Math.min(100,Math.round(total/18*100));
+  document.getElementById('prog-fill').style.width=pct+'%';
+  document.getElementById('prog-text').textContent=`${total} faktorů vybráno`;
+}
+
+function selectedCount(catId){
+  return CATEGORIES.find(c=>c.id===catId).factors.filter((_,i)=>getF(catId,i).selected).length;
+}
+
+function renderFactorPanel(catId){
+  const cat=CATEGORIES.find(c=>c.id===catId);
+  const panel=document.getElementById('factor-panel');
+
+  panel.innerHTML=`
+    <div class="fp-header">
+      <div class="fp-category-badge cat-${cat.id}">${cat.letter} · ${cat.name}</div>
+      <h3 class="fp-h3">${cat.name} faktory</h3>
+      <p class="fp-desc">${cat.desc}</p>
+      <div class="fp-tip">
+        <span style="color:var(--text3)">Zaškrtni relevantní faktory. Ohodnoť Dopad a Pravděpodobnost (1–5). Označ typ.</span>
+      </div>
+    </div>
+    <div class="fp-body">
+      <div class="fp-section-label">Předdefinované faktory — vyber a ohodnoť relevantní</div>
+      <div class="factors-grid" id="factors-grid-${catId}"></div>
+      <div class="fp-section-label" style="margin-top:8px;">Vlastní faktor — přidej svůj</div>
+      <div class="custom-add">
+        <input class="custom-input" id="custom-input-${catId}" placeholder="Napiš vlastní faktor pro tuto kategorii…" />
+        <button class="btn-add" onclick="addCustom('${catId}')">+ Přidat</button>
+      </div>
+    </div>
+    <div class="fp-footer">
+      <div class="fp-footer-info">
+        <strong id="fp-count-${catId}">0</strong> faktorů vybráno v této kategorii
+      </div>
+      <div style="display:flex;gap:8px;">
+        ${getCatIndex(catId)>0?`<button class="btn-secondary" onclick="navCat(-1)">← Předchozí</button>`:''}
+        ${getCatIndex(catId)<5?`<button class="btn-primary" onclick="navCat(1)">Další →</button>`
+          :`<button class="btn-primary" onclick="goScreen('summary')">Zobrazit výstup →</button>`}
+      </div>
+    </div>
+  `;
+
+  renderFactorCards(catId);
+}
+
+function getCatIndex(catId){ return CATEGORIES.findIndex(c=>c.id===catId); }
+
+function navCat(dir){
+  const idx=getCatIndex(state.currentCat);
+  const next=CATEGORIES[idx+dir];
+  if(next){state.currentCat=next.id;renderAnalysis();}
+}
+
+function renderFactorCards(catId){
+  const cat=CATEGORIES.find(c=>c.id===catId);
+  const grid=document.getElementById(`factors-grid-${catId}`);
+  if(!grid) return;
+  grid.innerHTML='';
+
+  cat.factors.forEach((name,i)=>{
+    const f=getF(catId,i);
+    grid.appendChild(makeCard(catId,i,name,f,cat));
+  });
+
+  updateFooterCount(catId);
+}
+
+function makeCard(catId,idx,name,f,cat){
+  const div=document.createElement('div');
+  div.className=`factor-card cat-${catId} ${f.selected?'selected':''}`;
+  div.id=`fc-${catId}-${idx}`;
+
+  const score=f.impact*f.probability;
+  const scoreClass=score===0?'ps-low':score<=5?'ps-med':score<=15?'ps-high':'ps-critical';
+
+  div.innerHTML=`
+    <div class="fc-check" onclick="toggleFactor('${catId}',${idx})">
+      <div class="fc-check-box">
+        <svg width="9" height="7" viewBox="0 0 9 7" fill="none"><path d="M1 3.5L3.5 6L8 1" stroke="white" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+    </div>
+    <div class="fc-name" onclick="toggleFactor('${catId}',${idx})">${name}</div>
+    <div class="fc-type">
+      <button class="type-btn ${f.type==='O'?'active-o':''}" onclick="setType('${catId}',${idx},'O')">PŘÍ­LEŽITOST</button>
+      <button class="type-btn ${f.type==='T'?'active-t':''}" onclick="setType('${catId}',${idx},'T')">HROZBA</button>
+    </div>
+    <div class="fc-scores">
+      <div class="score-group">
+        <div class="score-label">Dopad</div>
+        <div class="score-stars" id="stars-impact-${catId}-${idx}">
+          ${[1,2,3,4,5].map(n=>`<div class="star ${n<=f.impact?'lit':''}" onclick="setStar('${catId}',${idx},'impact',${n})">★</div>`).join('')}
+        </div>
+      </div>
+      <div class="score-group">
+        <div class="score-label">Pravdp.</div>
+        <div class="score-stars" id="stars-prob-${catId}-${idx}">
+          ${[1,2,3,4,5].map(n=>`<div class="star ${n<=f.probability?'lit':''}" onclick="setStar('${catId}',${idx},'probability',${n})">★</div>`).join('')}
+        </div>
+      </div>
+    </div>
+    <div class="fc-priority">
+      <div class="priority-score ${scoreClass}" id="pscore-${catId}-${idx}">${score||'–'}</div>
+    </div>
+  `;
+  return div;
+}
+
+function toggleFactor(catId,idx){
+  const f=getF(catId,idx);
+  setF(catId,idx,{selected:!f.selected});
+  const card=document.getElementById(`fc-${catId}-${idx}`);
+  const nf=getF(catId,idx);
+  card.className=`factor-card cat-${catId} ${nf.selected?'selected':''}`;
+  updateFooterCount(catId);
+  renderSidebar();
+}
+
+function setType(catId,idx,type){
+  const f=getF(catId,idx);
+  setF(catId,idx,{type: f.type===type?'':type, selected:true});
+  // re-render just this card
+  const cat=CATEGORIES.find(c=>c.id===catId);
+  const card=document.getElementById(`fc-${catId}-${idx}`);
+  const nf=getF(catId,idx);
+  const newCard=makeCard(catId,idx,cat.factors[idx]||state.factors[`${catId}_${idx}`]?.customName||'',nf,cat);
+  card.replaceWith(newCard);
+  updateFooterCount(catId);
+  renderSidebar();
+}
+
+function setStar(catId,idx,field,val){
+  const f=getF(catId,idx);
+  const cur=f[field];
+  setF(catId,idx,{[field]: cur===val?0:val, selected:true});
+  const nf=getF(catId,idx);
+  // update stars
+  const stars=document.querySelectorAll(`#stars-${field==='impact'?'impact':'prob'}-${catId}-${idx} .star`);
+  stars.forEach((s,i)=>s.classList.toggle('lit',i<nf[field]));
+  // update score
+  const score=nf.impact*nf.probability;
+  const sc=document.getElementById(`pscore-${catId}-${idx}`);
+  if(sc){
+    sc.textContent=score||'–';
+    sc.className=`priority-score ${score===0?'ps-low':score<=5?'ps-med':score<=15?'ps-high':'ps-critical'}`;
+  }
+  renderSidebar();
+}
+
+function addCustom(catId){
+  const input=document.getElementById(`custom-input-${catId}`);
+  const val=input.value.trim();
+  if(!val){showToast('Napiš název faktoru.');return;}
+  const cat=CATEGORIES.find(c=>c.id===catId);
+  const idx=cat.factors.length;
+  cat.factors.push(val);
+  setF(catId,idx,{selected:true,impact:0,probability:0,type:''});
+  const grid=document.getElementById(`factors-grid-${catId}`);
+  const f=getF(catId,idx);
+  grid.appendChild(makeCard(catId,idx,val,f,cat));
+  input.value='';
+  updateFooterCount(catId);
+  renderSidebar();
+  showToast(`Faktor přidán: ${val}`);
+}
+
+function updateFooterCount(catId){
+  const el=document.getElementById(`fp-count-${catId}`);
+  if(el) el.textContent=selectedCount(catId);
+}
+
+// ══════════════════════════════════════════════
+// SUMMARY RENDER
+// ══════════════════════════════════════════════
+function getAllSelected(){
+  const all=[];
+  CATEGORIES.forEach(cat=>{
+    cat.factors.forEach((name,i)=>{
+      const f=getF(cat.id,i);
+      if(f.selected) all.push({catId:cat.id,catName:cat.name,name,score:f.impact*f.probability,type:f.type,impact:f.impact,probability:f.probability});
+    });
+  });
+  return all;
+}
+
+function renderSummary(){
+  const all=getAllSelected();
+  const opp=all.filter(f=>f.type==='O');
+  const thr=all.filter(f=>f.type==='T');
+
+  // header
+  document.getElementById('sum-title').textContent=`PESTLE Analýza — ${state.firm}`;
+  document.getElementById('sum-meta').textContent=
+    [state.sector,state.geo,new Date().toLocaleDateString('cs-CZ')].filter(Boolean).join(' · ');
+
+  // KPIs
+  document.getElementById('sum-kpis').innerHTML=`
+    <div class="kpi"><div class="kpi-n">${all.length}</div><div class="kpi-l">Faktorů</div></div>
+    <div class="kpi"><div class="kpi-n" style="color:var(--green)">${opp.length}</div><div class="kpi-l">Příležitostí</div></div>
+    <div class="kpi"><div class="kpi-n" style="color:#ff5055">${thr.length}</div><div class="kpi-l">Hrozeb</div></div>
+    <div class="kpi"><div class="kpi-n">${all.filter(f=>f.score>=16).length}</div><div class="kpi-l">Kritických</div></div>
+  `;
+
+  // PESTLE grid
+  const grid=document.getElementById('pestle-grid');
+  grid.innerHTML='';
+  CATEGORIES.forEach(cat=>{
+    const items=[];
+    cat.factors.forEach((name,i)=>{
+      const f=getF(cat.id,i);
+      if(f.selected) items.push({name,score:f.impact*f.probability,type:f.type});
+    });
+    items.sort((a,b)=>b.score-a.score);
+    const cell=document.createElement('div');
+    cell.className='pestle-cell';
+    cell.innerHTML=`
+      <div class="pc-header">
+        <div class="pc-letter cat-${cat.id}">${cat.letter}</div>
+        <div class="pc-name cat-${cat.id}">${cat.name}</div>
+        <div class="pc-count">${items.length}</div>
+      </div>
+      <div class="pc-items">
+        ${items.length===0
+          ?'<div class="empty-state" style="padding:12px;font-size:11px;">Žádné faktory</div>'
+          :items.map(it=>`
+            <div class="pc-item">
+              <span class="pc-item-type ${it.type==='O'?'pit-o':it.type==='T'?'pit-t':'pit-n'}">${it.type==='O'?'PŘ':it.type==='T'?'HR':'—'}</span>
+              <span class="pc-item-name">${it.name}</span>
+              <div class="pc-item-score ${it.score===0?'':it.score<=5?'ps-med':it.score<=15?'ps-high':'ps-critical'}" style="font-size:10px;width:20px;height:20px;">${it.score||'–'}</div>
+            </div>
+          `).join('')}
+      </div>
+    `;
+    grid.appendChild(cell);
+  });
+
+  // PRIORITY LIST
+  const sorted=[...all].sort((a,b)=>b.score-a.score).slice(0,15);
+  const maxScore=sorted[0]?.score||1;
+  document.getElementById('prio-list').innerHTML=sorted.length===0
+    ?'<div class="empty-state">Zatím nejsou vybrány žádné faktory.</div>'
+    :sorted.map((f,i)=>`
+      <div class="prio-row">
+        <div class="prio-rank ${i<3?'top3':''}">${i+1}</div>
+        <div class="prio-name">
+          ${f.name}
+          <div class="prio-bar-wrap"><div class="prio-bar" style="width:${f.score/25*100}%"></div></div>
+        </div>
+        <div class="prio-category">
+          <span style="font-size:10px;font-weight:700;color:var(--text3);">${f.catName}</span>
+        </div>
+        <div class="prio-type">
+          <span class="pc-item-type ${f.type==='O'?'pit-o':f.type==='T'?'pit-t':'pit-n'}" style="font-size:10px;">
+            ${f.type==='O'?'PŘÍLEŽITOST':f.type==='T'?'HROZBA':'—'}
+          </span>
+        </div>
+        <div class="prio-score-cell">
+          <div class="prio-score-num">${f.score||'–'}</div>
+          <div style="font-size:9px;color:var(--text3);">${f.impact?f.impact+'×'+f.probability:''}</div>
+        </div>
+      </div>
+    `).join('');
+
+  // DATA BRIDGE
+  const topOpp=opp.sort((a,b)=>b.score-a.score).slice(0,8);
+  const topThr=thr.sort((a,b)=>b.score-a.score).slice(0,8);
+  document.getElementById('bridge-grid').innerHTML=`
+    <div class="bridge-col">
+      <div class="bc-label opp">Příležitosti → SWOT: O</div>
+      ${topOpp.length===0
+        ?'<div style="font-size:12px;color:var(--text3);padding:8px 0;">Žádné příležitosti označeny</div>'
+        :topOpp.map(f=>`<div class="bc-item opp">${f.name} <span style="margin-left:auto;font-size:10px;color:var(--text3);">${f.score||''}</span></div>`).join('')}
+    </div>
+    <div class="bridge-col">
+      <div class="bc-label thr">Hrozby → SWOT: T</div>
+      ${topThr.length===0
+        ?'<div style="font-size:12px;color:var(--text3);padding:8px 0;">Žádné hrozby označeny</div>'
+        :topThr.map(f=>`<div class="bc-item thr">${f.name} <span style="margin-left:auto;font-size:10px;color:var(--text3);">${f.score||''}</span></div>`).join('')}
+    </div>
+  `;
+}
+
+function exportSummary(){
+  const all=getAllSelected().sort((a,b)=>b.score-a.score);
+  const opp=all.filter(f=>f.type==='O');
+  const thr=all.filter(f=>f.type==='T');
+  let txt=`PESTLE ANALÝZA — ${state.firm}\n`;
+  txt+=`${[state.sector,state.geo].filter(Boolean).join(' · ')}\n`;
+  txt+=`Celkem: ${all.length} faktorů · ${opp.length} příležitostí · ${thr.length} hrozeb\n\n`;
+  CATEGORIES.forEach(cat=>{
+    const items=cat.factors.map((n,i)=>({n,f:getF(cat.id,i)})).filter(x=>x.f.selected);
+    if(items.length===0) return;
+    txt+=`${cat.letter.toUpperCase()} — ${cat.name.toUpperCase()}\n`;
+    items.forEach(({n,f})=>{
+      const type=f.type==='O'?'[PŘÍLEŽITOST]':f.type==='T'?'[HROZBA]':'';
+      txt+=`  • ${n} ${type} | Skóre: ${f.impact*f.probability||'—'}\n`;
+    });
+    txt+='\n';
+  });
+  txt+=`\nDATA BRIDGE → SWOT\nPříležitosti (O):\n`;
+  opp.forEach(f=>txt+=`  • ${f.name}\n`);
+  txt+=`\nHrozby (T):\n`;
+  thr.forEach(f=>txt+=`  • ${f.name}\n`);
+
+  navigator.clipboard.writeText(txt).then(()=>showToast('✓ Výstup zkopírován do schránky'));
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.classList.add('show');
+  setTimeout(()=>t.classList.remove('show'),2800);
+}
+</script>
+</body>
+</html>
